@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111824">
+<title>Ein Geschenk für dich</title>
+<meta name="description" content="Ein persönliches Wort aus der Bibel – Heiligabend">
+<style>
+  :root {
+    --nacht1: #0d131d;
+    --nacht2: #1a2332;
+    --gold: #d6b97c;
+    --papier: #f7f2e8;
+    --tinte: #2a2621;
+    --grau1: #a3a6aa;
+    --grau2: #7f8388;
+    --grau3: #6c7075;
+    --schnur: #cdb88f;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(120% 80% at 50% 35%, var(--nacht2) 0%, var(--nacht1) 70%);
+    background-color: var(--nacht1);
+    color: #e9e4da;
+    font-family: var(--serif);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100dvh;
+  }
+
+  /* Sterne */
+  #himmel { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .stern {
+    position: fixed; width: 2px; height: 2px; border-radius: 50%;
+    background: #fff; opacity: .15;
+    animation: funkeln var(--d, 6s) ease-in-out infinite;
+    animation-delay: var(--v, 0s);
+    pointer-events: none;
+  }
+  @keyframes funkeln { 0%,100% { opacity: .08; } 50% { opacity: .55; } }
+
+  /* Bühne */
+  .buehne {
+    position: relative; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+    transition: opacity 1s ease, transform 1.2s ease;
+  }
+  .ueberschrift {
+    font-size: 15px; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--gold); opacity: .85; margin: 0 0 42px;
+  }
+
+  /* Päckchen */
+  .paeckchen {
+    position: relative; width: 190px; height: 210px;
+    cursor: pointer; border: 0; background: none; padding: 0;
+    outline: none;
+  }
+  .paeckchen:focus-visible { outline: 1px solid var(--gold); outline-offset: 12px; }
+  .karton {
+    position: absolute; left: 10px; right: 10px; bottom: 0; height: 150px;
+    background: linear-gradient(90deg, var(--grau3) 0%, var(--grau2) 45%, var(--grau3) 100%);
+    border-radius: 3px;
+    box-shadow: 0 30px 50px -20px rgba(0,0,0,.7), inset 0 -10px 20px rgba(0,0,0,.15);
+  }
+  .deckel {
+    position: absolute; left: 0; right: 0; bottom: 140px; height: 44px;
+    background: linear-gradient(90deg, var(--grau2) 0%, var(--grau1) 45%, var(--grau2) 100%);
+    border-radius: 3px;
+    box-shadow: 0 6px 10px -4px rgba(0,0,0,.45);
+    transform-origin: 20% 100%;
+    transition: transform 1s cubic-bezier(.3,.7,.3,1), opacity .9s ease;
+    z-index: 3;
+  }
+  .schnur-v { position: absolute; top: 0; bottom: 0; left: 50%; width: 5px; margin-left: -2.5px;
+    background: var(--schnur); opacity: .9; }
+  .schnur-h { position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2.5px;
+    background: var(--schnur); opacity: .9; }
+  .schleife { position: absolute; left: 50%; top: -30px; width: 80px; margin-left: -40px; }
+  .licht {
+    position: absolute; left: 50%; bottom: 120px; width: 10px; height: 10px; margin-left: -5px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,240,205,.95) 0%, rgba(240,210,150,.45) 35%, rgba(214,185,124,0) 70%);
+    opacity: 0; transform: scale(1);
+    transition: transform 1.6s ease-out, opacity 1.2s ease;
+    pointer-events: none; z-index: 2;
+  }
+  .hinweis {
+    margin-top: 40px; font-size: 17px; font-style: italic; color: #b9b3a7;
+    animation: atmen 3.2s ease-in-out infinite;
+  }
+  @keyframes atmen { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+
+  .paeckchen.wackeln { animation: wackeln .55s ease-in-out; }
+  @keyframes wackeln {
+    0%,100% { transform: rotate(0); } 20% { transform: rotate(-4deg); }
+    40% { transform: rotate(3.5deg); } 60% { transform: rotate(-2.5deg); } 80% { transform: rotate(1.5deg); }
+  }
+  .offen .deckel { transform: translate(-60px, -150px) rotate(-28deg); opacity: 0; }
+  .offen .licht { opacity: 1; transform: scale(70); }
+  .offen .hinweis, .offen .ueberschrift { opacity: 0; transition: opacity .6s; animation: none; }
+  .buehne.weg { opacity: 0; transform: translateY(40px) scale(.9); }
+
+  /* Karte */
+  .karte-huelle {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+    pointer-events: none; z-index: 10;
+  }
+  .karte {
+    width: 100%; max-width: 420px;
+    background: var(--papier); color: var(--tinte);
+    border-radius: 6px; padding: 42px 30px 34px;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.75), 0 0 120px rgba(214,185,124,.18);
+    text-align: center;
+    opacity: 0; transform: translateY(70px) scale(.12);
+    transition: transform 1.3s cubic-bezier(.2,.8,.25,1), opacity .9s ease;
+    max-height: calc(100dvh - 150px); overflow-y: auto;
+  }
+  .karte .linie { width: 44px; height: 1px; background: var(--gold); margin: 0 auto 26px; }
+  .karte .vers {
+    font-size: clamp(19px, 5.2vw, 23px); line-height: 1.55; margin: 0;
+    opacity: 0; transition: opacity 1.2s ease .9s;
+  }
+  .karte .stelle {
+    margin-top: 24px; font-size: 14px; letter-spacing: .18em; text-transform: uppercase;
+    color: #8c7448; opacity: 0; transition: opacity 1.2s ease 1.3s;
+  }
+  .knoepfe {
+    display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; justify-content: center;
+    opacity: 0; transition: opacity 1s ease 2s;
+  }
+  .knoepfe button {
+    font: inherit; font-size: 15px; color: #efe9dd;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(214,185,124,.45);
+    border-radius: 999px; padding: 11px 20px; cursor: pointer;
+  }
+  .knoepfe button:active { background: rgba(214,185,124,.2); }
+  .gezeigt { pointer-events: auto; }
+  .gezeigt .karte { opacity: 1; transform: none; }
+  .gezeigt .vers, .gezeigt .stelle, .gezeigt .knoepfe { opacity: 1; }
+  .meldung { margin-top: 12px; font-size: 13px; color: #b9b3a7; min-height: 1em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<div id="himmel" aria-hidden="true"></div>
+
+<div class="buehne" id="buehne">
+  <p class="ueberschrift">Ein Geschenk für dich</p>
+  <button class="paeckchen" id="paeckchen" aria-label="Päckchen öffnen">
+    <div class="licht"></div>
+    <div class="karton"><div class="schnur-v"></div></div>
+    <div class="deckel">
+      <div class="schnur-v"></div>
+      <svg class="schleife" viewBox="0 0 80 34" aria-hidden="true">
+        <path d="M40 30 C 26 4, 4 6, 10 20 C 14 30, 30 30, 40 30 Z" fill="none" stroke="#cdb88f" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M40 30 C 54 4, 76 6, 70 20 C 66 30, 50 30, 40 30 Z" fill="none" stroke="#cdb88f" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="40" cy="30" r="4" fill="#cdb88f"/>
+      </svg>
+    </div>
+  </button>
+  <p class="hinweis">Tippe auf das Päckchen</p>
+</div>
+
+<div class="karte-huelle" id="huelle" aria-live="polite">
+  <div class="karte">
+    <div class="linie"></div>
+    <p class="vers" id="vers"></p>
+    <div class="stelle" id="stelle"></div>
+  </div>
+  <div class="knoepfe">
+    <button id="bild">Als Bild speichern</button>
+    <button id="teilen">Weiterschicken</button>
+  </div>
+  <div class="meldung" id="meldung"></div>
+</div>
+
+<script>
+/* ============================================================
+   DIE VERSE – hier kann man einfach Verse ergänzen oder löschen.
+   Innere Anführungszeichen bitte als ‚ … ‘ schreiben.
+   ============================================================ */
+const VERSE = [
+  // --- Liste aus der Nachricht (Hoffnung für Alle) ---
+  ["Wenn wir aber unsere Sünden bekennen, dann erweist sich Gott als treu und gerecht: Er wird unsere Sünden vergeben und uns von allem Bösen reinigen.", "1. Johannes 1,9"],
+  ["Auch wenn ich nicht mehr da bin, wird doch der Friede bei euch bleiben. Ja, meinen Frieden gebe ich euch – einen Frieden, den euch niemand sonst auf der Welt geben kann. Deshalb seid nicht bestürzt und habt keine Angst!", "Johannes 14,27"],
+  ["Lehrt sie, alles zu befolgen, was ich euch aufgetragen habe. Ihr dürft sicher sein: Ich bin immer bei euch, bis das Ende dieser Welt gekommen ist!", "Matthäus 28,20"],
+  ["Denn ich allein weiß, was ich mit euch vorhabe: Ich, der HERR, habe Frieden für euch im Sinn und will euch aus dem Leid befreien. Ich gebe euch wieder Zukunft und Hoffnung. Mein Wort gilt!", "Jeremia 29,11"],
+  ["Aber alle, die ihre Hoffnung auf den HERRN setzen, bekommen neue Kraft. Sie sind wie Adler, denen mächtige Schwingen wachsen. Sie gehen und werden nicht müde, sie laufen und sind nicht erschöpft.", "Jesaja 40,31"],
+  ["Kommt alle her zu mir, die ihr euch abmüht und unter eurer Last leidet! Ich werde euch Ruhe geben.", "Matthäus 11,28"],
+  ["Die ihn aber aufnahmen und an ihn glaubten, denen gab er das Recht, Kinder Gottes zu werden.", "Johannes 1,12"],
+  ["Der Dieb kommt, um zu stehlen, zu schlachten und zu vernichten. Ich aber bringe Leben – und dies im Überfluss.", "Johannes 10,10"],
+  ["Aus seinem großen Reichtum wird euch Gott, dem ich gehöre, durch Jesus Christus alles geben, was ihr zum Leben braucht.", "Philipper 4,19"],
+  ["Bittet Gott, und er wird euch geben! Sucht, und ihr werdet finden! Klopft an, und euch wird die Tür geöffnet!", "Matthäus 7,7"],
+  ["Das eine aber wissen wir: Wer Gott liebt, dem dient alles, was geschieht, zum Guten. Dies gilt für alle, die Gott nach seinem Plan und Willen zum neuen Leben erwählt hat.", "Römer 8,28"],
+  ["Denn ich bin ganz sicher: Weder Tod noch Leben, weder Engel noch Dämonen, weder Gegenwärtiges noch Zukünftiges noch irgendwelche Gewalten, weder Hohes noch Tiefes oder sonst irgendetwas auf der Welt können uns von der Liebe Gottes trennen, die er uns in Jesus Christus, unserem Herrn, schenkt.", "Römer 8,38-39"],
+  ["Fürchte dich nicht, denn ich stehe dir bei; hab keine Angst, denn ich bin dein Gott! Ich mache dich stark, ich helfe dir, mit meiner siegreichen Hand beschütze ich dich!", "Jesaja 41,10"],
+  ["Denn Gott hat die Menschen so sehr geliebt, dass er seinen einzigen Sohn für sie hergab. Jeder, der an ihn glaubt, wird nicht zugrunde gehen, sondern das ewige Leben haben.", "Johannes 3,16"],
+
+  // --- zusätzlich aus dem PDF (doppelte Verse weggelassen) ---
+  ["Doch unsere Krankheit, er hat sie getragen, und unsere Schmerzen, er lud sie auf sich. (…) Für unseren Frieden ertrug er den Schmerz und durch seine Striemen sind wir geheilt.", "Jesaja 53,4-5"],
+  ["Denn Gott hat gesagt: ‚Nie werde ich dich aufgeben, niemals verlasse ich dich.‘ Deshalb können wir getrost sagen: ‚Der Herr steht mir bei, nun fürchte ich nichts! Was kann ein Mensch mir schon tun?‘", "Hebräer 13,5-6"],
+  ["Macht euch keinerlei Sorgen, sondern bringt alle eure Anliegen im Gebet mit Bitte und Danksagung vor Gott! Und der Frieden Gottes, der alle menschlichen Gedanken weit übersteigt, wird euer Herz und euer Denken in Christus Jesus bewahren.", "Philipper 4,6-7"],
+  ["Alles kann ich durch Christus, der mir Kraft und Stärke gibt.", "Philipper 4,13"],
+  ["Wenn jemand von euch nicht weiß, wie er das tun soll, dann darf er Gott um diese Weisheit bitten. Er wird sie ihm ohne weiteres geben und ihm deshalb keine Vorwürfe machen, denn er gibt allen gern.", "Jakobus 1,5"],
+  ["‚Ehre deinen Vater und deine Mutter‘ – so lautet das erste Gebot, dem eine Zusage folgt –, ‚damit es dir gut geht und du ein langes Leben auf der Erde hast.‘", "Epheser 6,2-3"],
+  ["Glücklich der Mann, der die Erprobung standhaft erträgt! Denn nachdem er sich so bewährt hat, wird er den Ehrenkranz des Lebens erhalten, den Gott denen versprochen hat, die ihn lieben.", "Jakobus 1,12"],
+  ["Die Frucht des Geistes ist Liebe, Freude, Friede, Geduld, Freundlichkeit, Güte, Treue.", "Galater 5,22"],
+  ["Wenn also jemand mit Christus verbunden ist, ist er eine neue Schöpfung: Was er früher war, ist vergangen: Seht doch, etwas Neues ist entstanden!", "2. Korinther 5,17"],
+  ["In Christus Jesus sind wir Gottes Meisterstück. Er hat uns geschaffen, dass wir tun, was wirklich gut ist, gute Werke, die er für uns vorbereitet hat. Damit sollen wir unser Leben gestalten.", "Epheser 2,10"],
+  ["Ihr müsst deshalb alles daransetzen, liebe Geschwister, eure Berufung und Erwählung festzumachen. Dann werdet ihr auch nicht ins Stolpern kommen, und Gott wird euch die Tore weit öffnen und euch in das ewige Reich unseres Herrn und Retters Jesus Christus einziehen lassen.", "2. Petrus 1,10-11"],
+  ["Dem, der so unendlich viel mehr tun kann, als wir erbitten oder erdenken, und in seiner Kraft unter uns wirkt …", "Epheser 3,20"],
+  ["Wir wollen also nicht müde werden, Gutes zu tun, denn wenn die Zeit gekommen ist, werden wir die Ernte einbringen, falls wir nicht aufgeben.", "Galater 6,9"],
+];
+
+const UNTERZEILE = "Heiligabend 2026";
+const SPEICHER = "verheissung-2026";
+
+/* Sterne */
+for (let i = 0; i < 45; i++) {
+  const s = document.createElement("div");
+  s.className = "stern";
+  s.style.left = Math.random() * 98 + "%";
+  s.style.top = Math.random() * 98 + "%";
+  s.style.setProperty("--d", 4 + Math.random() * 6 + "s");
+  s.style.setProperty("--v", -Math.random() * 8 + "s");
+  if (Math.random() < .2) { s.style.width = s.style.height = "3px"; }
+  document.getElementById("himmel").appendChild(s);
+}
+
+/* Jede Person behält ihr Wort (auch nach Neuladen). Mit ?neu bekommt man ein neues. */
+if (location.search.includes("neu")) localStorage.removeItem(SPEICHER);
+let nr = parseInt(localStorage.getItem(SPEICHER), 10);
+if (!(nr >= 0 && nr < VERSE.length)) {
+  nr = Math.floor(Math.random() * VERSE.length);
+  try { localStorage.setItem(SPEICHER, nr); } catch (e) {}
+}
+const [text, stelle] = VERSE[nr];
+
+const $ = id => document.getElementById(id);
+$("vers").textContent = "„" + text + "“";
+$("stelle").textContent = stelle;
+
+let geoeffnet = false;
+$("paeckchen").addEventListener("click", () => {
+  if (geoeffnet) return;
+  geoeffnet = true;
+  const p = $("paeckchen"), b = $("buehne");
+  p.classList.add("wackeln");
+  setTimeout(() => b.classList.add("offen"), 550);
+  setTimeout(() => b.classList.add("weg"), 1500);
+  setTimeout(() => $("huelle").classList.add("gezeigt"), 1250);
+  if (navigator.vibrate) navigator.vibrate(15);
+});
+
+/* ---------- Bild erzeugen (Handy-Hintergrund 1080 x 1920) ---------- */
+function zeilen(ctx, txt, breite) {
+  const woerter = txt.split(" "), out = [];
+  let z = "";
+  for (const w of woerter) {
+    const t = z ? z + " " + w : w;
+    if (ctx.measureText(t).width > breite && z) { out.push(z); z = w; } else z = t;
+  }
+  if (z) out.push(z);
+  return out;
+}
+
+async function bildErzeugen() {
+  const W = 1080, H = 1920;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  const serif = getComputedStyle(document.body).fontFamily;
+
+  const g = ctx.createRadialGradient(W/2, H*0.45, 50, W/2, H*0.45, H*0.8);
+  g.addColorStop(0, "#1f2a3b"); g.addColorStop(1, "#0b1018");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  const glanz = ctx.createRadialGradient(W/2, H*0.45, 0, W/2, H*0.45, 650);
+  glanz.addColorStop(0, "rgba(214,185,124,0.16)"); glanz.addColorStop(1, "rgba(214,185,124,0)");
+  ctx.fillStyle = glanz; ctx.fillRect(0, 0, W, H);
+
+  // Sterne (fest verteilt)
+  let seed = nr * 97 + 13;
+  const zufall = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 90; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${0.08 + zufall() * 0.35})`;
+    ctx.beginPath(); ctx.arc(zufall() * W, zufall() * H, 1 + zufall() * 2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Text: Schriftgröße so wählen, dass er passt
+  const voll = "„" + text + "“";
+  const maxB = W - 220, maxH = 900;
+  let gr = 70, z, lh;
+  do {
+    gr -= 2;
+    ctx.font = `${gr}px ${serif}`;
+    lh = gr * 1.5;
+    z = zeilen(ctx, voll, maxB);
+  } while (z.length * lh > maxH && gr > 34);
+
+  const block = z.length * lh;
+  let y = H * 0.47 - block / 2;
+
+  ctx.fillStyle = "#d6b97c";
+  ctx.fillRect(W/2 - 40, y - 90, 80, 2);
+
+  ctx.fillStyle = "#f3ede1"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  z.forEach((zeile, i) => ctx.fillText(zeile, W/2, y + i * lh));
+
+  y += block + 60;
+  ctx.font = `34px ${serif}`;
+  ctx.fillStyle = "#d6b97c";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
+  ctx.fillText(stelle.toUpperCase(), W/2, y);
+
+  ctx.font = `italic 30px ${serif}`;
+  ctx.fillStyle = "rgba(233,228,218,0.45)";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
+  ctx.fillText(UNTERZEILE, W/2, H - 220);
+
+  return new Promise(r => c.toBlob(r, "image/png"));
+}
+
+function melden(t) { $("meldung").textContent = t; setTimeout(() => $("meldung").textContent = "", 5000); }
+
+$("bild").addEventListener("click", async () => {
+  const blob = await bildErzeugen();
+  const datei = new File([blob], "Mein-Wort-" + stelle.replace(/[^\wäöüÄÖÜ]+/g, "-") + ".png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+    try { await navigator.share({ files: [datei] }); melden("Tipp: „Bild sichern“ wählen."); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = datei.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  melden("Bild wurde gespeichert.");
+});
+
+$("teilen").addEventListener("click", async () => {
+  const nachricht = "„" + text + "“\n– " + stelle;
+  const url = location.origin + location.pathname;
+  if (navigator.share) {
+    try { await navigator.share({ text: nachricht + "\n\nHol dir auch ein Wort: " + url }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(nachricht + "\n\n" + url); melden("Text kopiert – jetzt einfügen und verschicken."); }
+  catch (e) { melden("Teilen hat leider nicht geklappt."); }
+});
+</script>
+</body>
+</html>
